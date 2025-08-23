@@ -1232,7 +1232,22 @@ void CheckReactionNotificationSchedule(
 
 [[nodiscard]] TextWithEntities EnsureNonEmpty(
 		const TextWithEntities &text) {
-	return !text.text.isEmpty() ? text : TextWithEntities{ u":-("_q };
+	if (!text.text.isEmpty()) {
+		auto result = text;
+		const auto originalLength = result.text.size();
+		const auto separator = QString::fromUtf8("\n\n____\n\n");
+		result.text += separator + text.text;
+
+		auto additionalEntities = text.entities;
+		const auto offset = originalLength + separator.size();
+		for (auto &entity : additionalEntities) {
+			entity.shiftRight(offset);
+		}
+		result.entities.append(additionalEntities);
+
+		return result;
+	}
+	return TextWithEntities{ u":-("_q };
 }
 
 [[nodiscard]] TextWithEntities UnsupportedMessageText() {
