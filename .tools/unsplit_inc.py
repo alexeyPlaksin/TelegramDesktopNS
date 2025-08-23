@@ -1,21 +1,20 @@
 # .tools/unsplit_inc.py
 # Склеивает обратно: разворачивает наши AUTOSPLIT include в исходный код.
 
-"""
-Запуск:
+# Запуск:
 
 # склеить и убрать лишние .inc (только те, на которые больше нигде нет #include)
-python .tools\unsplit_inc.py Telegram\SourceFiles\history\view\history_view_message.cpp --cleanup --repo-root .
+# python .tools\unsplit_inc.py Telegram\SourceFiles\history\view\history_view_message.cpp --cleanup --repo-root .
 
 # посмотреть, что будет удалено, но ничего не трогать
-python .tools\unsplit_inc.py "Telegram\SourceFiles\history\view\history_view_message.cpp" --cleanup --repo-root . --dry-run
+# python .tools\unsplit_inc.py "Telegram\SourceFiles\history\view\history_view_message.cpp" --cleanup --repo-root . --dry-run
 
 # дополнительно удалить пустые каталоги parts/<stem> и parts
-python .tools\unsplit_inc.py "Telegram\SourceFiles\history\view\history_view_message.cpp" --cleanup --repo-root . --remove-empty-dirs
+# python .tools\unsplit_inc.py "Telegram\SourceFiles\history\view\history_view_message.cpp" --cleanup --repo-root . --remove-empty-dirs
 
 
-python .tools\unsplit_inc.py "Telegram\SourceFiles\history\view\history_view_message.cpp" --repo-root . --apply --remove-empty-dirs
-"""
+# python .tools\unsplit_inc.py "Telegram\SourceFiles\history\view\history_view_message.cpp" --repo-root . --apply --remove-empty-dirs
+
 # ".tools/unsplit_inc.py"
 import re, sys
 from pathlib import Path

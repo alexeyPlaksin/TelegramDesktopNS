@@ -1,3 +1,4 @@
+// AUTOSPLIT: fragments are in parts/history_view_message/
 /*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
