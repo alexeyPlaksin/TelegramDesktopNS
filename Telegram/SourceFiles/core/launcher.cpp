@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "core/launcher.h"
+#include <QTimer>
+#include <QMessageBox>
 
 #include "platform/platform_launcher.h"
 #include "platform/platform_specific.h"
@@ -601,7 +603,7 @@ int Launcher::executeApplication() {
 	Sandbox sandbox(arguments.count(), arguments.values());
 	Ui::MainQueueProcessor processor;
 	base::ConcurrentTimerEnvironment environment;
-	return sandbox.start();
+return sandbox.start();
 }
 
 } // namespace Core
