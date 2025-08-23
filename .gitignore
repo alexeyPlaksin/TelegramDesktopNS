@@ -18,7 +18,6 @@ Release/
 *.xcodeproj
 ipch/
 .vs/
-.vscode/
 .cache/
 compile_commands.json
 

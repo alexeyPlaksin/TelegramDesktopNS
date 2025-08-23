@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Telegram Debug",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\out\\Debug\\Telegram.exe",
+      "cwd": "${workspaceFolder}\\out\\Debug",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Build Telegram Debug"
+    }
+  ]
+}
