@@ -319,9 +319,6 @@ private:
 	mutable std::unique_ptr<FromNameStatus> _fromNameStatus;
 	mutable std::unique_ptr<Ui::RoundCheckbox> _selectionRoundCheckbox;
 	Ui::Text::String _rightBadge;
-	Ui::Text::String _translatedText; // Наш текст для перевода
-	int _mainTextHeight = 0; // Наш "блокнот" для высоты основного текста
-	int totalTextHeight(int availableWidth);
 	mutable int _fromNameVersion = 0;
 	uint32 _bubbleWidthLimit : 28 = 0;
 	uint32 _invertMedia : 1 = 0;

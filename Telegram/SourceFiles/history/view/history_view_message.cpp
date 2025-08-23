@@ -1,4 +1,3 @@
-// AUTOSPLIT: fragments are in parts/history_view_message/
 /*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
@@ -2168,36 +2167,7 @@ void Message::paintText(
 		.highlight = highlightRequest ? &*highlightRequest : nullptr,
 		.useFullWidth = true,
 	});
-
-	// ВСТАВЬТЕ ЭТОТ ФИНАЛЬНЫЙ БЛОК В КОНЕЦ ФУНКЦИИ paintText
-
-	// =======================================================
-	// НАЧАЛО ФИНАЛЬНОГО БЛОКА ОТРИСОВКИ ПЕРЕВОДА
-	// =======================================================
-	if (!_translatedText.isEmpty()) {
-		// Просто берем готовую высоту из нашего "блокнота".
-		const int originalTextHeight = _mainTextHeight;
-
-		// Рисуем наш переведенный текст внутри пузыря,
-		// сразу под основным текстом с небольшим отступом.
-		_translatedText.draw(p, {
-			.position = trect.topLeft() + QPoint(0, originalTextHeight + st::mediaInBubbleSkip),
-			.availableWidth = trect.width(),
-			.palette = &stm->textPalette,
-			.spoiler = Ui::Text::DefaultSpoilerCache(),
-			.now = context.now,
-			.pausedEmoji = context.paused,
-			.pausedSpoiler = context.paused,
-			.selection = context.selection,
-		});
-	}
-	// =======================================================
-	// КОНЕЦ БЛОКА
-	// =======================================================
 }
-
-
-
 
 PointState Message::pointState(QPoint point) const {
 	auto g = countGeometry();
@@ -4556,10 +4526,6 @@ Ui::BubbleRounding Message::countBubbleRounding() const {
 	return countBubbleRounding(countMessageRounding());
 }
 
-
-
-
-// ПОЛНОСТЬЮ ЗАМЕНИТЕ ВАШУ ФУНКЦИЮ НА ЭТОТ ФИНАЛЬНЫЙ КОД
 int Message::resizeContentGetHeight(int newWidth) {
 	if (isHidden()) {
 		return marginTop() + marginBottom();
@@ -4642,14 +4608,15 @@ int Message::resizeContentGetHeight(int newWidth) {
 		const auto check = factcheckBlock();
 		const auto entry = logEntryOriginal();
 
-		auto mediaOnBottom = (mediaDisplayed && media->isBubbleBottom()) || check || (entry && entry->isBubbleBottom());
+		// Entry page is always a bubble bottom.
+		auto mediaOnBottom = (mediaDisplayed && media->isBubbleBottom()) || check || (entry/* && entry->isBubbleBottom()*/);
 		auto mediaOnTop = (mediaDisplayed && media->isBubbleTop()) || (entry && entry->isBubbleTop());
 
 		if (reactionsInBubble) {
 			_reactions->resizeGetHeight(textWidth);
 		}
 
-		if (contentWidth == maxWidth()) { // НАЧАЛО "КАЛЬКУЛЯТОРА Б" ДЛЯ КОРОТКИХ СООБЩЕНИЙ
+		if (contentWidth == maxWidth()) {
 			if (mediaDisplayed) {
 				if (check) {
 					newHeight += check->resizeGetHeight(contentWidth) + st::mediaInBubbleSkip;
@@ -4662,45 +4629,18 @@ int Message::resizeContentGetHeight(int newWidth) {
 					check->resizeGetHeight(contentWidth);
 				}
 				if (entry) {
+					// In case of text-only message it is counted in minHeight already.
 					entry->resizeGetHeight(contentWidth);
 				}
-				// =======================================================
-				// НАЧАЛО ИСПРАВЛЕНИЯ ДЛЯ "КАЛЬКУЛЯТОРА Б"
-				// =======================================================
-				if (hasVisibleText()) {
-					// 1. Считаем высоту основного текста, чтобы знать, где рисовать.
-					_mainTextHeight = totalTextHeight(contentWidth);
-					// 2. НЕ добавляем её к newHeight, она уже в minHeight()!
-					// 3. Добавляем высоту ТОЛЬКО второго блока текста.
-					_translatedText.setText(st::defaultTextStyle, data()->originalText().text);
-					if (!_translatedText.isEmpty()) {
-						const auto translatedHeight = _translatedText.countHeight(contentWidth);
-						newHeight += st::mediaInBubbleSkip + translatedHeight;
-					}
-				}
-				// =======================================================
-				// КОНЕЦ ИСПРАВЛЕНИЯ
-				// =======================================================
 			}
-		} else { // НАЧАЛО "КАЛЬКУЛЯТОРА А" ДЛЯ ДЛИННЫХ СООБЩЕНИЙ
+		} else {
 			const auto withVisibleText = hasVisibleText();
 			newHeight = 0;
-
 			if (withVisibleText) {
 				if (botTop) {
 					newHeight += botTop->height;
 				}
-				// Здесь всё правильно: считаем и добавляем высоту ОБЕИХ частей.
-				const auto mainTextHeight = totalTextHeight(textWidth);
-				_mainTextHeight = mainTextHeight;
-				newHeight += mainTextHeight;
-				{
-					_translatedText.setText(st::defaultTextStyle, data()->originalText().text);
-					if (!_translatedText.isEmpty()) {
-						const auto translatedHeight = _translatedText.countHeight(textWidth);
-						newHeight += st::mediaInBubbleSkip + translatedHeight;
-					}
-				}
+				newHeight += textHeightFor(textWidth);
 			}
 			if (!mediaOnBottom && (!_viewButton || !reactionsInBubble)) {
 				newHeight += st::msgPadding.bottom();
@@ -4725,6 +4665,8 @@ int Message::resizeContentGetHeight(int newWidth) {
 			if (reactionsInBubble) {
 				if (mediaDisplayed
 					&& !media->additionalInfoString().isEmpty()) {
+					// In round videos in a web page status text is painted
+					// in the bottom left corner, reactions should be below.
 					newHeight += st::msgDateFont->height;
 				} else {
 					newHeight += st::mediaInBubbleSkip;
@@ -4799,30 +4741,6 @@ int Message::resizeContentGetHeight(int newWidth) {
 	newHeight += marginTop() + marginBottom();
 	return newHeight;
 }
-
-
-// ВСТАВЬТЕ ЭТОТ БЛОК В КОНЕЦ ФАЙЛА .cpp
-int Message::totalTextHeight(int availableWidth) {
-	// 1. Готовим наш второй текст (дубликат).
-	_translatedText.setText(st::defaultTextStyle, data()->originalText().text);
-
-	// 2. Считаем высоту оригинального текста.
-	const auto mainHeight = textHeightFor(availableWidth);
-
-	// 3. Сохраняем эту высоту в "блокнот" для функции отрисовки (paintText).
-	_mainTextHeight = mainHeight;
-
-	// 4. Если второй текст существует, прибавляем его высоту и отступ.
-	if (!_translatedText.isEmpty()) {
-		const auto translatedHeight = _translatedText.countHeight(availableWidth);
-		return mainHeight + st::mediaInBubbleSkip + translatedHeight;
-	}
-
-	return mainHeight;
-}
-
-
-
 
 bool Message::needInfoDisplay() const {
 	const auto media = this->media();
